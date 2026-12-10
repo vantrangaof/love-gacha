@@ -86,6 +86,34 @@ li::marker{color:var(--hot);font-weight:800}
 .slot.no{background:rgba(255,255,255,.45);border-style:dashed;box-shadow:none;color:var(--soft);cursor:default}
 .slot.no:hover{transform:none}
 .slot.no i{--c:#f3b9cb;border-style:dashed}
+.col+.col{margin-top:0}
+.sinfo{margin:0 0 14px;font-weight:700;background:var(--cream);border:2.5px solid var(--ink);border-radius:18px;padding:8px 14px;box-shadow:0 3px 0 var(--ink)}
+.sinfo b{font-weight:800}
+.sline+.sline{margin-top:20px}
+.sline h3{font-size:20px;display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.sline h3 i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink)}
+.sline h3 small{font:800 13px "M PLUS Rounded 1c",sans-serif;color:var(--soft)}
+/* the cabinet: wall behind, a wooden plank under every 150px row */
+.srow{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:150px;border:3px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 6px 0 var(--ink);
+  background:linear-gradient(transparent 0 126px,var(--ink) 126px 129px,#f2c08f 129px 133px,#e3a874 133px 147px,var(--ink) 147px 150px) 0 0/100% 150px,
+  radial-gradient(rgba(255,255,255,.7) 2.5px,transparent 3px) 0 0/18px 18px,#ffe6ef}
+.sline.u .srow{background-color:#ece4ff}
+.toy{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 24px;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.toy img,.toy .dot{width:min(100%,104px);aspect-ratio:1;display:block;transition:transform .2s;pointer-events:none}
+.toy .dot{width:56px;margin-bottom:10px;border-radius:50%;border:3px solid var(--ink);background:var(--c)}
+.toy:hover img,.toy:focus-visible img{transform:translateY(-6px) rotate(-4deg)}
+.toy:focus-visible{outline:3px dashed var(--hot);outline-offset:-6px;border-radius:16px}
+.toy .tn{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--cream);border:2px solid var(--ink);border-radius:8px;padding:0 7px;font:800 11px/1.5 "M PLUS Rounded 1c",sans-serif}
+.toy .cnt{position:absolute;top:8px;right:6px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 6px;font:800 11px/1.5 "M PLUS Rounded 1c",sans-serif}
+.toy.gold img{filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 2px #fff6c0)}
+.toy.gold .tn{background:var(--butter)}
+.toy.no{cursor:default}
+.toy.no img,.toy.no .dot{filter:brightness(0);opacity:.16}
+.toy.no:hover img{transform:none}
+.toy.no .tn{background:rgba(255,255,255,.6);border-style:dashed;color:var(--soft)}
+.toy.pop img{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:translateY(-30px) scale(.4)}}
+@media(max-width:480px){.srow{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.stat{padding:6px 12px}.stat b{font-size:22px}}
 
 .hdr-r{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .snd{display:flex;flex-wrap:wrap;gap:8px}
@@ -130,7 +158,7 @@ footer span{background:var(--cream);border:2.5px solid var(--ink);border-radius:
 <div class="wrap">
 <header>
   <div class="title"><h1>Love <span class="h">Gacha</span></h1><div class="jp"><svg><use href="#wheart"/></svg>ラブガチャ · a little surprise in every egg</div><svg class="stk" style="left:-26px;top:8px;width:34px;height:34px"><use href="#star"/></svg></div>
-  <div class="hdr-r"><div class="snd"><button class="tog" id="mus" aria-pressed="false">♪ Music off</button><button class="tog" id="sfx" aria-pressed="true">Sound fx on</button></div><div class="stats"><div class="stat"><b id="sPulls">0</b>pulls</div><div class="stat"><b id="sFound">0/28</b>found</div></div></div>
+  <div class="hdr-r"><div class="snd"><button class="tog" id="mus" aria-pressed="false">♪ Music off</button><button class="tog" id="sfx" aria-pressed="true">Sound fx on</button></div><div class="stats"><div class="stat"><b id="sPulls">0</b>pulls</div><div class="stat"><b id="sFound">0/28</b>found</div><div class="stat"><b id="sToys">0/18</b>toys</div></div></div>
 </header>
 
 <main>
@@ -153,6 +181,12 @@ footer span{background:var(--cream);border:2.5px solid var(--ink);border-radius:
     <div id="out" aria-live="polite"></div>
   </aside>
 </main>
+
+<section class="col" aria-labelledby="shelfH">
+  <div class="colh"><h2 id="shelfH">Toy shelf</h2><p id="shelfNote">0/18 toys</p></div>
+  <p class="sinfo" id="toyInfo" aria-live="polite">Every egg drops a toy. Rarer eggs drop more unique ones, and golden toys are very rare. Tap a toy to send it to the stage.</p>
+  <div id="shelf"></div>
+</section>
 
 <section class="col">
   <div class="colh"><h2>Your collection</h2><p id="colNote">Every egg you open lands here. Tap one to see it again.</p></div>
@@ -212,9 +246,40 @@ try{const s=JSON.parse(localStorage.getItem('loveGacha.v1'));if(s&&Array.isArray
 const save=()=>{try{localStorage.setItem('loveGacha.v1',JSON.stringify(st))}catch(e){}};
 
 /* ---------- toys ---------- */
-const TOYS=[['bunny','Bunny'],['bear','Bear'],['cat','Cat'],['chick','Chick',['Lemon','#ffe27a']],['frog','Frog',['Matcha','#b6e6a0']],['ghost','Ghost',['Shy','#ffffff']]];
+// [kind, name, line (c = cute, u = unique), fixed palettes (null = any cute colour), blurb]
+const TOYS=[
+['bunny','Bunny','c',null,'Hops into your heart, then refuses to leave.'],
+['bear','Bear','c',null,'Gives the kind of hug that fixes a bad day.'],
+['cat','Cat','c',null,'Sits on your keyboard as a sign of love.'],
+['chick','Chick','c',[['Lemon','#ffe27a']],'Small, round and very loud about you.'],
+['frog','Frog','c',[['Matcha','#b6e6a0']],'Ribbit is frog for "I miss you".'],
+['ghost','Ghost','c',[['Shy','#ffffff']],'Boo! (That means hello.)'],
+['penguin','Penguin','c',[['Midnight','#8696bd']],'Saved you the best pebble on the beach.'],
+['piglet','Piglet','c',[['Bubblegum','#ffb8cc']],'Professional snack companion.'],
+['panda','Panda','c',[['Bamboo','#fffaf3']],'Naps fourteen hours a day. Goals.'],
+['robot','Robot','u',[['Chrome','#cfdbe8'],['Copper','#f3bd94'],['Mint','#bfeedd']],'Runs on hugs. Battery low, please refill.'],
+['alien','Alien','u',[['Martian','#b6f09c'],['Nebula','#cbb8ff']],'Came for Earth, stayed for you.'],
+['dino','Dino','u',[['Rex','#9fdcb0'],['Berry','#ffadc8'],['Glacier','#a9d8ff']],'Tiny arms, enormous heart.'],
+['octopus','Octopus','u',[['Ink','#c9a8ff'],['Coral','#ffa3a3']],'Eight arms, eight hugs, one very dapper hat.'],
+['mushroom','Mushroom','u',[['Toadstool','#ff7d7d'],['Blueberry','#8fb6ff']],'A real fun-gi. Sorry.'],
+['cactus','Cactus','u',[['Prickly','#8fd49a']],'Looks spiky. Is actually a softie.'],
+['ufo','UFO','u',[['Cosmo','#d6d2ff'],['Lime','#d8f5a2']],'Here to abduct your worries.'],
+['snail','Snail','u',[['Garden','#ffc58f'],['Lilac','#d9c2ff']],'Slow, but always finds its way to you.'],
+['toast','Toast','u',[['Butter','#f2c98a']],'Here\'s a toast: to us.']
+];
 const TC=[['Strawberry','#ffc2d4'],['Sky','#bfe4ff'],['Lavender','#ddd0ff'],['Mint','#c4f0dc'],['Mochi','#fff3e6'],['Peach','#ffd0b0']];
-const rtoy=()=>{const t=TOYS[Math.floor(Math.random()*TOYS.length)],c=t[2]||TC[Math.floor(Math.random()*TC.length)];return{kind:t[0],col:c[1],name:c[0]+' '+t[1]}};
+const LINE={c:{n:'Cute line',col:'#ffc2d4'},u:{n:'Unique line',col:'#cdb6ff'}};
+const GOLD='#ffcf4a';
+const toyDef=k=>TOYS.find(t=>t[0]===k);
+const one=a=>a[Math.floor(Math.random()*a.length)];
+// rarer eggs drop more unique toys and more golden ones
+const UQ=[0,.2,.3,.45,.7],GC=[0,.02,.03,.06,.15];
+const rtoy=(s=1)=>{const line=Math.random()<UQ[s]?'u':'c',t=one(TOYS.filter(x=>x[2]===line)),c=one(t[3]||TC),gold=Math.random()<GC[s];
+  return{kind:t[0],col:gold?GOLD:c[1],name:(gold?'Golden':c[0])+' '+t[1],line,gold,bow:Math.random()<.5}};
+let shelf={};
+try{const s=JSON.parse(localStorage.getItem('loveGacha.shelf'));if(s&&typeof s==='object')for(const k in s)if(toyDef(k))shelf[k]=s[k]}catch(e){}
+const saveShelf=()=>{try{localStorage.setItem('loveGacha.shelf',JSON.stringify(shelf))}catch(e){}};
+const shelfToy=k=>{const e=shelf[k];return e&&{kind:k,col:e.col,name:e.name,gold:e.gold,bow:e.bow,line:toyDef(k)[2]}};
 
 /* ---------- sound: music-box loop + effects, all synthesized ---------- */
 const snd=(()=>{let ctx=null,master,mg,fg,timer=null,step=0,next=0,musicOn=false,fxOn=true;
@@ -248,7 +313,7 @@ const snd=(()=>{let ctx=null,master,mg,fg,timer=null,step=0,next=0,musicOn=false
 
 /* ---------- 3D scene ---------- */
 const fx=(()=>{
-  const none={roll:(d,cb)=>cb(),open:cb=>cb(),clear(){},toy(){}};
+  const none={roll:(d,cb)=>cb(),open:cb=>cb(),clear(){},toy(){},thumb:()=>null};
   const stage=$('#stage');
   if(!window.THREE){stage.insertAdjacentHTML('beforeend','<div class="nogl">3D could not load (offline?). The machine still works with the button.</div>');return none}
   let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){stage.insertAdjacentHTML('beforeend','<div class="nogl">Your browser has WebGL turned off. The machine still works with the button.</div>');return none}
@@ -257,12 +322,12 @@ const fx=(()=>{
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   stage.prepend(renderer.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,100);
-  scene.add(new T.HemisphereLight(0xffffff,0xffd6e4,.42));
-  const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;
+  scene.add(new T.HemisphereLight(0xffffff,0xf0c4d4,.34));
+  const sun=new T.DirectionalLight(0xfff4ec,.5);sun.position.set(3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;
   Object.assign(sun.shadow.camera,{left:-4,right:4,top:6,bottom:-2});scene.add(sun);
   const rim=new T.PointLight(0xffc0d6,.15,12);rim.position.set(-3,3,-2);scene.add(rim);
   const ground=new T.Mesh(new T.CircleGeometry(6,48),new T.ShadowMaterial({color:0x7aa6c8,opacity:.35}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  const ramp=new T.DataTexture(new Uint8Array([150,210,255]),3,1,T.LuminanceFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
+  const ramp=new T.DataTexture(new Uint8Array([118,180,232]),3,1,T.LuminanceFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
   const std=(c,tr=false)=>new T.MeshToonMaterial({color:c,gradientMap:ramp,transparent:tr});
   const OL=new T.MeshBasicMaterial({color:0x4a2f2f,side:T.BackSide});
   const outline=(k,w=.035,u)=>{const o=new T.Mesh(k.geometry,OL.clone());if(u){o.material.transparent=true;o.scale.setScalar(1+u);k.add(o);return k}const b=new T.Box3().setFromBufferAttribute(k.geometry.attributes.position).getSize(new T.Vector3());o.scale.set(1+w/Math.max(b.x,.05)*2,1+w/Math.max(b.y,.05)*2,1+w/Math.max(b.z,.05)*2);k.add(o);return k};
@@ -324,23 +389,75 @@ const fx=(()=>{
     clear(){if(prize){scene.remove(prize);prize=null}if(glow){scene.remove(glow);glow=null}}
   };
   // toy figures
-  const toys=[],unit=new T.SphereGeometry(1,24,16),cone=new T.ConeGeometry(1,1,16);
-  const makeToy=k=>{const g=new T.Group(),inner=new T.Group(),c=k.col;g.add(inner);g.userData={toy:true,ph:Math.random()*6,jump:-9e9};
-    const b=(col,x,y,z,sx,sy,sz,ol=true,geo=unit)=>{const m=new T.Mesh(geo,std(col,true));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;if(ol)outline(m,0,.12);inner.add(m);return m};
-    const gh=k.kind==='ghost',hy=gh?.62:.72;
-    if(gh){b(c,0,.5,0,.32,.5,.3);b(c,.3,.45,0,.08,.06,.06);b(c,-.3,.45,0,.08,.06,.06)}
-    else{b(c,0,.3,0,.3,.28,.26);b(c,0,.72,0,.3,.27,.27);b(c,.12,.04,.08,.09,.05,.1);b(c,-.12,.04,.08,.09,.05,.1);b(c,.27,.36,.05,.07,.1,.07);b(c,-.27,.36,.05,.07,.1,.07)}
-    const fr=k.kind==='frog',ex=fr?.13:.1,ey=fr?.97:hy+.02,ez=fr?.15:.25;
-    if(k.kind==='bunny'){b(c,.1,1.06,0,.07,.2,.06);b(c,-.1,1.06,0,.07,.2,.06)}
-    if(k.kind==='bear'){b(c,.2,.95,0,.09,.09,.07);b(c,-.2,.95,0,.09,.09,.07);b('#fffaf3',0,.65,.22,.1,.07,.06);b('#4a2f2f',0,.68,.28,.03,.022,.02,false)}
-    if(k.kind==='cat'){b(c,.15,.98,0,.09,.16,.09,true,cone).rotation.z=-.35;b(c,-.15,.98,0,.09,.16,.09,true,cone).rotation.z=.35}
-    if(k.kind==='chick'){b('#ffb38a',0,.67,.29,.05,.08,.05,true,cone).rotation.x=Math.PI/2;b(c,0,1.01,0,.05,.07,.05)}
-    if(fr){b(c,.13,.95,.05,.1,.1,.1);b(c,-.13,.95,.05,.1,.1,.1)}
-    b('#4a2f2f',ex,ey,ez,.035,.045,.03,false);b('#4a2f2f',-ex,ey,ez,.035,.045,.03,false);
-    b('#ff9fbf',.17,hy-.06,.22,.05,.03,.02,false);b('#ff9fbf',-.17,hy-.06,.22,.05,.03,.02,false);
-    if(Math.random()<.5&&k.kind!=='bunny'){b('#ff5c93',.25,hy+.2,.06,.06,.045,.035);b('#ff5c93',.13,hy+.24,.06,.06,.045,.035)}
-    scene.add(g);toys.push(g);return g};
-  [[1.8,.8,-.35],[-2.05,-.7,.45]].forEach(([x,z,ry])=>{const g=makeToy(rtoy());g.position.set(x,0,z);g.rotation.y=ry;g.userData.home=g.position.clone()});
+  const toys=[],unit=new T.SphereGeometry(1,24,16),cone=new T.ConeGeometry(1,1,16),cyl=new T.CylinderGeometry(1,1,1,20),box=new T.BoxGeometry(1,1,1),tor=new T.TorusGeometry(1,.08,8,32),oct=new T.OctahedronGeometry(1);
+  const INK='#4a2f2f',PI=Math.PI;
+  const build=k=>{const g=new T.Group(),inner=new T.Group(),c=k.col;g.add(inner);g.userData={toy:true,ph:Math.random()*6,jump:-9e9};
+    const b=(col,x,y,z,sx,sy,sz,ol=true,geo=unit)=>{const m=new T.Mesh(geo,std(col,true));if(k.gold&&col===c)m.material.emissive.set('#5a3800');m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;if(ol)outline(m,0,.12);inner.add(m);return m};
+    const both=f=>{f(1);f(-1)};
+    const eyes=(x,y,z,col=INK)=>both(s=>b(col,s*x,y,z,.035,.045,.03,false));
+    const cheeks=(x,y,z)=>both(s=>b('#ff9fbf',s*x,y,z,.05,.03,.02,false));
+    const smile=(y,z)=>b(INK,0,y,z,.035,.012,.01,false);
+    const bow=(y=.92)=>{if(k.bow){b('#ff5c93',.25,y,.06,.06,.045,.035);b('#ff5c93',.13,y+.04,.06,.06,.045,.035)}};
+    const cute=(lc=c)=>{b(c,0,.3,0,.3,.28,.26);b(c,0,.72,0,.3,.27,.27);both(s=>{b(lc,s*.12,.04,.08,.09,.05,.1);b(lc,s*.27,.36,.05,.07,.1,.07)})};
+    const face=()=>{eyes(.1,.74,.25);cheeks(.17,.66,.22)};
+    const B={
+      bunny(){cute();face();both(s=>b(c,s*.1,1.06,0,.07,.2,.06))},
+      bear(){cute();face();both(s=>b(c,s*.2,.95,0,.09,.09,.07));b('#fffaf3',0,.65,.22,.1,.07,.06);b(INK,0,.68,.28,.03,.022,.02,false);bow()},
+      cat(){cute();face();both(s=>b(c,s*.15,.98,0,.09,.16,.09,true,cone).rotation.z=-s*.35);bow()},
+      chick(){cute();face();b('#ffb38a',0,.67,.29,.05,.08,.05,true,cone).rotation.x=PI/2;b(c,0,1.01,0,.05,.07,.05);bow()},
+      frog(){cute();both(s=>b(c,s*.13,.95,.05,.1,.1,.1));eyes(.13,.97,.15);cheeks(.17,.66,.22);bow()},
+      ghost(){b(c,0,.5,0,.32,.5,.3);both(s=>b(c,s*.3,.45,0,.08,.06,.06));eyes(.1,.64,.25);cheeks(.17,.56,.22);bow(.82)},
+      penguin(){cute();b('#fffaf3',0,.3,.12,.22,.22,.16);b('#fffaf3',0,.7,.12,.23,.19,.16);eyes(.1,.75,.27);cheeks(.17,.66,.24);
+        b('#ffb38a',0,.66,.31,.05,.08,.05,true,cone).rotation.x=PI/2;both(s=>b('#ffb38a',s*.12,.03,.1,.1,.04,.11));bow()},
+      piglet(){cute();face();b('#ff9fbf',0,.65,.26,.1,.07,.05);both(s=>{b(INK,s*.035,.65,.305,.015,.022,.01,false);b(c,s*.17,.98,.02,.08,.12,.07,true,cone).rotation.z=-s*.5});bow()},
+      panda(){const d='#5a4646';cute(d);both(s=>{b(d,s*.2,.95,0,.09,.09,.07);b(d,s*.11,.73,.21,.075,.095,.05,false).rotation.z=-s*.5;b('#fff',s*.11,.75,.255,.028,.034,.02,false)});
+        b(d,0,.66,.27,.03,.02,.02,false);cheeks(.19,.63,.22)},
+      robot(){const m='#8a96a6';both(s=>{b(m,s*.12,.08,0,.12,.16,.14,true,box);const a=b(c,s*.3,.38,0,.06,.3,.06,true,cyl);a.rotation.z=s*.3;b(m,s*.35,.22,0,.07,.07,.07);
+          b(m,s*.27,.8,0,.05,.08,.08,true,cyl).rotation.z=PI/2});
+        b(c,0,.36,0,.5,.42,.38,true,box);b('#ffd0de',0,.38,.195,.2,.14,.02,false,box);b('#ff5c93',0,.38,.2,.045,.045,.02,false);
+        b(m,0,.6,0,.08,.06,.08,false,cyl);b(c,0,.8,0,.5,.36,.4,true,box);b(INK,0,.82,.2,.4,.18,.02,false,box);
+        both(s=>b('#7ff0ff',s*.1,.82,.212,.045,.045,.01,false).material.emissive.set('#2fb8d8'));cheeks(.16,.68,.205);
+        b(m,0,1.03,0,.02,.12,.02,false,cyl);b('#ff5c93',0,1.12,0,.05,.05,.05)},
+      alien(){b(c,0,.28,0,.2,.24,.19);both(s=>{b(c,s*.08,.05,.04,.07,.05,.08);b(c,s*.2,.32,.03,.05,.12,.05).rotation.z=s*.5;
+          b(c,s*.12,1.03,0,.015,.12,.015,false,cyl).rotation.z=-s*.35;b(s>0?'#ff8fb3':'#ffe27a',s*.16,1.13,0,.045,.045,.045)});
+        b(c,0,.74,0,.36,.3,.3);b('#fff',0,.8,.27,.08,.09,.04);b(INK,0,.8,.305,.04,.05,.02,false);eyes(.17,.72,.26);smile(.64,.285);cheeks(.24,.66,.21)},
+      dino(){b(c,0,.36,-.04,.3,.3,.34);b('#fff3d6',0,.32,.14,.2,.22,.18);b(c,0,.74,.12,.25,.22,.27);
+        both(s=>{b(c,s*.15,.08,.05,.1,.09,.12);b(c,s*.22,.42,.2,.05,.07,.05)});b(c,0,.25,-.5,.13,.36,.13,true,cone).rotation.x=-PI/2;
+        [[.98,.08],[.68,-.1],[.6,-.28],[.42,-.46]].forEach(([y,z])=>b('#ffb38a',0,y,z,.06,.12,.06,true,cone).rotation.x=-.4);
+        eyes(.1,.8,.35);cheeks(.17,.71,.31)},
+      octopus(){b(c,0,.58,0,.34,.38,.32);for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8,x=Math.sin(a),z=Math.cos(a);b(c,x*.26,.13,z*.24,.09,.13,.09);b(c,x*.36,.05,z*.33,.07,.05,.07)}
+        eyes(.12,.6,.3);cheeks(.2,.52,.25);smile(.5,.3);const h='#5a4656';b(h,0,.955,0,.24,.02,.24,true,cyl);b(h,0,1.03,0,.16,.14,.16,true,cyl);b('#ff5c93',0,.99,0,.165,.03,.165,false,cyl)},
+      mushroom(){const st='#fff3e0';b(st,0,.38,0,.24,.36,.22);both(s=>b(st,s*.1,.04,.06,.08,.05,.09));b(c,0,.8,0,.46,.28,.46);
+        [[0,1.07,0],[0,.97,.34],[.3,.92,.27],[-.3,.92,.27],[.38,.82,-.24],[-.38,.82,-.24],[0,.92,-.34]].forEach(([x,y,z])=>b('#fff',x,y,z,.07,.05,.07,false));
+        eyes(.08,.42,.2);cheeks(.15,.36,.165);smile(.35,.21)},
+      cactus(){const p='#e8946a';b(p,0,.14,0,.26,.28,.26,true,cyl);b(p,0,.29,0,.3,.07,.3,true,cyl);b(c,0,.62,0,.22,.38,.22);
+        both(s=>{b(c,s*.26,.6,0,.12,.07,.07);b(c,s*.34,.72,0,.07,.14,.07)});b('#ff8fb3',0,1.02,0,.07,.05,.07);b('#ffe27a',0,1.05,.02,.03,.02,.03,false);
+        eyes(.08,.68,.2);cheeks(.14,.6,.17)},
+      ufo(){const beam=b('#fff3a0',0,.17,0,.28,.34,.28,false,cone);beam.material.opacity=.45;beam.material.depthWrite=false;beam.castShadow=false;
+        b(c,0,.4,0,.5,.12,.5);b('#ff9fc0',0,.4,0,.5,.5,.5,false,tor).rotation.x=PI/2;
+        for(let i=0;i<6;i++){const a=i/6*PI*2;b('#ffe27a',Math.sin(a)*.5,.4,Math.cos(a)*.5,.04,.04,.04,false).material.emissive.set('#806000')}
+        b('#bff3ff',0,.52,0,.26,.24,.26);eyes(.08,.6,.23);cheeks(.15,.54,.2);b('#ff5c93',0,.8,0,.04,.04,.04)},
+      snail(){const bd='#c9f0d8',sw='#fffaf3';b(bd,0,.12,.05,.2,.12,.46);b(bd,0,.38,.36,.15,.2,.15);b(c,0,.4,-.1,.2,.32,.32);
+        both(s=>{b(sw,s*.2,.42,-.1,.14,.14,.14,false,tor).rotation.y=PI/2;b(sw,s*.2,.42,-.1,.035,.035,.035,false);
+          b(bd,s*.06,.66,.34,.02,.16,.02,false,cyl).rotation.z=-s*.25;b('#fff',s*.09,.76,.35,.05,.05,.05);b(INK,s*.09,.76,.395,.025,.025,.015,false)});
+        cheeks(.08,.36,.49);smile(.33,.51)},
+      toast(){b(c,0,.42,0,.56,.5,.18,true,box);both(s=>{b(c,s*.14,.67,0,.17,.12,.09);b(INK,s*.12,.09,0,.015,.18,.015,false,cyl);b('#ff9fc0',s*.12,.02,.04,.06,.03,.08);
+          b(INK,s*.32,.4,0,.015,.18,.015,false,cyl).rotation.z=s*.6});
+        b('#fff3d6',0,.43,.092,.46,.4,.01,false,box);b('#ffe27a',.12,.58,.105,.14,.1,.02,true,box).rotation.z=.2;eyes(.1,.44,.105);cheeks(.17,.37,.1);smile(.36,.105)}
+    };
+    (B[k.kind]||B.bear)();
+    if(k.gold){const top=new T.Box3().setFromObject(inner).max.y,s=b('#ffe27a',0,top+.2,0,.06,.1,.06,true,oct);s.material.emissive.set('#7a5000');g.userData.spark=s}
+    return g};
+  const makeToy=k=>{const g=build(k);scene.add(g);toys.push(g);return g};
+  const owned=Object.keys(shelf);
+  [[1.8,.8,-.35],[-2.05,-.7,.45]].forEach(([x,z,ry])=>{const g=makeToy(owned.length?shelfToy(one(owned)):rtoy());g.position.set(x,0,z);g.rotation.y=ry;g.userData.home=g.position.clone()});
+  // shelf thumbnails: rendered once per toy look on a small second renderer
+  const thumbs={};let tr=null,tS,tC;
+  api.thumb=k=>{const key=k.kind+k.col+(k.bow?1:0);if(key in thumbs)return thumbs[key];
+    if(!tr){try{tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){return thumbs[key]=null}
+      tr.setPixelRatio(1);tr.setSize(224,224,false);tr.outputEncoding=T.sRGBEncoding;tS=new T.Scene();tS.add(new T.HemisphereLight(0xffffff,0xf0c4d4,.36));
+      const l=new T.DirectionalLight(0xfff4ec,.55);l.position.set(2,4,5);tS.add(l);tC=new T.PerspectiveCamera(30,1,.1,20);tC.position.set(0,1.05,3.1);tC.lookAt(0,.6,0)}
+    const g=build(k);g.rotation.y=-.4;tS.add(g);tr.render(tS,tC);const u=tr.domElement.toDataURL();tS.remove(g);g.traverse(o=>o.material&&o.material.dispose());return thumbs[key]=u};
   let eggToy=null;
   api.toy=k=>{if(eggToy){scene.remove(eggToy);toys.splice(toys.indexOf(eggToy),1)}const g=eggToy=makeToy(k),from=new T.Vector3(0,1.45,2.5),to=new T.Vector3(-1.05,0,1.75);
     g.userData.home=to.clone();g.userData.busy=true;g.scale.setScalar(.01);
@@ -366,7 +483,7 @@ const fx=(()=>{
     for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.t+=dt;const a=b.p.geometry.attributes.position;
       b.v.forEach((v,j)=>{v.y-=6*dt;a.array[j*3]+=v.x*dt;a.array[j*3+1]+=v.y*dt;a.array[j*3+2]+=v.z*dt});a.needsUpdate=true;b.p.material.opacity=1-b.t/1.6;
       if(b.t>1.6){scene.remove(b.p);b.p.geometry.dispose();bursts.splice(i,1)}}
-    for(const g of toys){const u=g.userData;if(u.busy)continue;const e=(now-u.jump)/1000,inner=g.children[0];
+    for(const g of toys){const u=g.userData;if(u.spark&&!RM)u.spark.rotation.y=t*2.5;if(u.busy)continue;const e=(now-u.jump)/1000,inner=g.children[0];
       if(!RM&&e>3&&Math.random()<dt*.06)u.jump=now;
       if(e<.6&&!RM){g.position.y=u.home.y+Math.sin(e/.6*Math.PI)*.6;inner.rotation.y=e/.6*Math.PI*2;inner.scale.set(1,1,1)}
       else{g.position.y=u.home.y;inner.rotation.y=0;const s=RM?1:1+Math.sin(t*3+u.ph)*.03;inner.scale.set(2-s,s,2-s);inner.rotation.z=RM?0:Math.sin(t*1.6+u.ph)*.06}}
@@ -387,17 +504,31 @@ const setMode=m=>{mode=m;main.disabled=m==='rolling'||m==='opening';
   hint.innerHTML={idle:'Click the crank or press <kbd>Space</kbd>',rolling:'Here it comes…',egg:'Click the egg or press <kbd>Enter</kbd> ♡',opening:'',open:'Press <kbd>Space</kbd> to roll again'}[m];
   hint.style.opacity=m==='opening'?0:1};
 const empty=()=>{out.innerHTML=`<div class="box empty"><svg><use href="#egg"/></svg><h2>${LIST.length?'Ready when you are':'No surprises yet'}</h2><p>${LIST.length?'Turn the crank. Every egg has a little surprise inside, just for you.':'Tap “Write the surprises” and add a few first.'}</p></div>`};
-const card=(d,isNew,toy)=>{const r=R[d.r];out.innerHTML=`<article class="card"><div class="ch" style="background:${r.col}"><svg class="deco"><use href="#${['','flower','star','wheart','rainbow'][r.s]}"/></svg><span class="rar">${'★'.repeat(r.s)} ${TYPES[d.r]}${isNew?' · New!':''}</span><h3>${esc(d.t)}</h3></div><div class="cb"><p class="msg">${esc(d.m)}</p>${d.r==='c'?`<p class="tip">♡ ${CLAIM.c}</p>`:`<div class="ticket">${CLAIM[d.r]}</div>`}${toy?`<p class="toyl">Bonus toy: <b>${esc(toy)}</b> hopped out of the egg. Tap it in the scene!</p>`:''}<div class="acts"><button class="ghost" id="copy">Copy</button></div></div></article>`;
+const card=(d,isNew,toy)=>{const r=R[d.r];out.innerHTML=`<article class="card"><div class="ch" style="background:${r.col}"><svg class="deco"><use href="#${['','flower','star','wheart','rainbow'][r.s]}"/></svg><span class="rar">${'★'.repeat(r.s)} ${TYPES[d.r]}${isNew?' · New!':''}</span><h3>${esc(d.t)}</h3></div><div class="cb"><p class="msg">${esc(d.m)}</p>${d.r==='c'?`<p class="tip">♡ ${CLAIM.c}</p>`:`<div class="ticket">${CLAIM[d.r]}</div>`}${toy?`<p class="toyl">Bonus toy: <b>${esc(toy.name)}</b> from the ${toy.gold?'✦ golden ':''}${LINE[toy.line].n.toLowerCase()} hopped out of the egg.${toy.isNew?' New on your shelf!':' Tap it in the scene!'}</p>`:''}<div class="acts"><button class="ghost" id="copy">Copy</button></div></div></article>`;
   $('#copy').onclick=async e=>{const t=`Love Gacha · ${TYPES[d.r]}: ${d.t}\n${d.m}`;
     try{await navigator.clipboard.writeText(t);e.target.textContent='Copied ✓'}catch(_){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)}};
 const renderCol=()=>{const n=LIST.length;$('#sPulls').textContent=st.pulls;$('#sFound').textContent=`${st.found.length}/${n}`;$('#barFill').style.width=(n?st.found.length/n*100:0)+'%';
   $('#colNote').textContent=n&&st.found.length===n?'Every surprise found! Time for a new batch ♡':'Every egg you open lands here. Tap one to see it again.';
   grid.innerHTML=['l','e','r','c'].flatMap(k=>LIST.filter(d=>d.r===k)).map(d=>st.found.includes(d.id)?`<button class="slot" data-id="${esc(d.id)}"><i style="--c:${R[d.r].col}"></i><span>${esc(d.t)}</span></button>`:`<div class="slot no"><i></i><span>${TYPES[d.r]} · ???</span></div>`).join('')};
+/* toy shelf */
+const shelfEl=$('#shelf'),toyInfo=$('#toyInfo');
+const renderShelf=fresh=>{const have=Object.keys(shelf).length,golds=Object.values(shelf).filter(e=>e.gold).length;
+  $('#sToys').textContent=`${have}/${TOYS.length}`;$('#shelfNote').textContent=`${have}/${TOYS.length} toys${golds?` · ${golds} golden ✦`:''}`;
+  shelfEl.innerHTML=['c','u'].map(L=>{const list=TOYS.filter(t=>t[2]===L);
+    return`<div class="sline ${L}"><h3><i style="background:${LINE[L].col}"></i>${LINE[L].n} <small>${list.filter(t=>shelf[t[0]]).length}/${list.length}</small></h3><div class="srow">${list.map(t=>{
+      const e=shelfToy(t[0]),look=e||{kind:t[0],col:(t[3]||TC)[0][1]},u=fx.thumb(look),pic=u?`<img src="${u}" alt="">`:`<i class="dot" style="--c:${look.col}"></i>`;
+      return e?`<button class="toy${e.gold?' gold':''}${fresh===t[0]?' pop':''}" data-k="${t[0]}" aria-label="${esc(e.name)}, owned ${shelf[t[0]].n}">${pic}<b class="cnt">×${shelf[t[0]].n}</b><span class="tn">${esc(e.name)}</span></button>`
+        :`<div class="toy no">${pic}<span class="tn">???</span></div>`}).join('')}</div></div>`}).join('')};
+const addToy=t=>{const e=shelf[t.kind],isNew=!e,keep=e&&e.gold&&!t.gold;
+  shelf[t.kind]={n:(e?e.n:0)+1,col:keep?e.col:t.col,name:keep?e.name:t.name,gold:keep||t.gold,bow:keep?e.bow:t.bow};saveShelf();renderShelf(t.kind);return isNew};
+shelfEl.onclick=e=>{const b=e.target.closest('button.toy');if(!b)return;const t=shelfToy(b.dataset.k),d=toyDef(t.kind);
+  toyInfo.innerHTML=`<b>${esc(t.name)}</b> · ${t.gold?'✦ Golden · ':''}${LINE[d[2]].n} · ×${shelf[t.kind].n} — ${esc(d[4])} <i>(Now on the stage!)</i>`;
+  if(mode!=='rolling'&&mode!=='opening')fx.toy(t)};
 function act(){
-  if(mode==='idle'||mode==='open'){const pk=pick();if(!pk){empty();return}st.pulls++;save();renderCol();pending=Object.assign({},pk,{toy:rtoy()});setMode('rolling');snd.crank();setTimeout(snd.drop,RM?0:950);
+  if(mode==='idle'||mode==='open'){const pk=pick();if(!pk){empty();return}st.pulls++;save();renderCol();pending=Object.assign({},pk,{toy:rtoy(R[pk.r].s)});setMode('rolling');snd.crank();setTimeout(snd.drop,RM?0:950);
     out.innerHTML=`<div class="box empty"><svg><use href="#star"/></svg><h2>Rolling…</h2><p>Something's coming down the chute.</p></div>`;
     fx.roll(pending,()=>{setMode('egg');const r=R[pending.r];out.innerHTML=`<div class="box empty"><svg><use href="#egg"/></svg><h2 style="color:#fff;-webkit-text-stroke:6px #4a2f2f;paint-order:stroke fill">${'★'.repeat(r.s)} ${r.n} egg!</h2><p>Tap it to see what's inside ♡</p></div>`})}
-  else if(mode==='egg'){setMode('opening');setTimeout(()=>snd.pop(R[pending.r].s),RM?0:300);fx.open(()=>{const d=pending,isNew=!st.found.includes(d.id);if(isNew)st.found.push(d.id);st.cur=d.id;save();renderCol();fx.toy(d.toy);card(d,isNew,d.toy.name);setMode('open')})}
+  else if(mode==='egg'){setMode('opening');setTimeout(()=>snd.pop(R[pending.r].s),RM?0:300);fx.open(()=>{const d=pending,isNew=!st.found.includes(d.id);if(isNew)st.found.push(d.id);st.cur=d.id;save();renderCol();fx.toy(d.toy);d.toy.isNew=addToy(d.toy);card(d,isNew,d.toy);setMode('open')})}
 }
 main.onclick=act;
 addEventListener('keydown',e=>{if(ed.open||e.target.closest('input,textarea'))return;if((e.code==='Space'&&mode!=='egg')||(e.code==='Enter'&&mode==='egg'&&!e.target.closest('button'))){e.preventDefault();act()}});
@@ -420,7 +551,7 @@ const mus=$('#mus'),sfxB=$('#sfx');
 const syncS=()=>{mus.setAttribute('aria-pressed',snd.music);mus.textContent=snd.music?'♪ Music on':'♪ Music off';sfxB.setAttribute('aria-pressed',snd.sfx);sfxB.textContent=snd.sfx?'Sound fx on':'Sound fx off'};
 mus.onclick=()=>{snd.toggleMusic();syncS()};sfxB.onclick=()=>{snd.toggleFx();snd.tap();syncS()};syncS();
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>snd.wake(),{once:true}));
-renderCol();
+renderCol();renderShelf();
 if(st.cur!=null&&byId(st.cur)){card(byId(st.cur),false);setMode('open')}else{empty();setMode('idle')}
 }
 </script>
